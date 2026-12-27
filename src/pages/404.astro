@@ -1,0 +1,413 @@
+---
+// src/pages/404.astro
+// Halaman 404 statis — tema ekspedisi Loch Ness
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>404 — Halaman Hilang di Loch Ness</title>
+    <meta
+      name="description"
+      content="Sonar kami sudah memindai Loch Ness. Nessie tidak ada, dan halaman yang kamu cari juga tidak."
+    />
+    <link rel="icon" href="/favicon.svg" />
+    <style is:global>
+      :root {
+        --bg-1: #04121a;
+        --bg-2: #08222d;
+        --ink: #d7ecef;
+        --muted: #7fa3ab;
+        --accent: #6ee7b7;
+        --line: rgba(110, 231, 183, 0.18);
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body { margin: 0; }
+
+      body {
+        min-height: 100dvh;
+        background: radial-gradient(120% 90% at 50% 0%, var(--bg-2), var(--bg-1) 70%);
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 1.25rem 18rem;
+        text-align: center;
+      }
+
+      [hidden] { display: none !important; }
+
+      /* ---------- kabut ---------- */
+      .fog {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(50% 40% at 20% 30%, rgba(110, 231, 183, 0.06), transparent 70%),
+          radial-gradient(50% 40% at 80% 60%, rgba(56, 189, 248, 0.05), transparent 70%);
+        animation: drift 24s ease-in-out infinite alternate;
+        z-index: 0;
+      }
+      .fog--b { animation-duration: 34s; animation-direction: alternate-reverse; }
+
+      @keyframes drift {
+        from { transform: translate3d(-3%, -2%, 0) scale(1.05); }
+        to   { transform: translate3d(4%, 2%, 0) scale(1.15); }
+      }
+
+      /* ---------- sonar ---------- */
+      .scene { position: relative; z-index: 2; max-width: 44rem; }
+
+      .sonar {
+        position: relative;
+        width: 210px;
+        height: 210px;
+        margin: 0 auto 2.5rem;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle, rgba(110, 231, 183, 0.09), transparent 70%);
+      }
+
+      .sonar__ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 1px solid rgba(110, 231, 183, 0.55);
+        animation: ping 3.4s ease-out infinite;
+      }
+      .sonar__ring:nth-child(2) { animation-delay: 1.13s; }
+      .sonar__ring:nth-child(3) { animation-delay: 2.26s; }
+
+      @keyframes ping {
+        0%   { transform: scale(0.3); opacity: 0.9; }
+        100% { transform: scale(1);   opacity: 0; }
+      }
+
+      .sonar__sweep {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient(from 0deg, rgba(110, 231, 183, 0.45), transparent 28%);
+        -webkit-mask: radial-gradient(circle, transparent 52%, #000 53%);
+                mask: radial-gradient(circle, transparent 52%, #000 53%);
+        animation: spin 3.4s linear infinite;
+      }
+
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .sonar__num {
+        position: relative;
+        font-size: clamp(2.75rem, 8vw, 3.75rem);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        color: var(--accent);
+        text-shadow: 0 0 32px rgba(110, 231, 183, 0.45);
+      }
+
+      /* ---------- teks ---------- */
+      .kicker {
+        margin: 0 0 1rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .title {
+        margin: 0 0 1rem;
+        font-size: clamp(1.75rem, 5.5vw, 2.9rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      .sub {
+        margin: 0 auto 2.25rem;
+        max-width: 34rem;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      /* ---------- log sonar ---------- */
+      .log {
+        text-align: left;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.875rem;
+        line-height: 1.9;
+        background: rgba(3, 18, 24, 0.65);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 1.1rem 1.25rem;
+        min-height: 9.5rem;
+        backdrop-filter: blur(6px);
+      }
+
+      .log__line {
+        margin: 0;
+        color: var(--ink);
+        opacity: 0;
+        animation: fadeIn 0.35s ease forwards;
+      }
+
+      .log__line--prompt { color: var(--accent); }
+
+      .log__line.is-typing::after {
+        content: "▌";
+        margin-left: 2px;
+        color: var(--accent);
+        animation: blink 1s step-end infinite;
+      }
+
+      @keyframes blink { 50% { opacity: 0; } }
+
+      @keyframes fadeIn { to { opacity: 1; } }
+
+      /* ---------- tombol ---------- */
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: center;
+        margin-top: 2rem;
+        animation: fadeIn 0.5s ease forwards;
+        opacity: 0;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.7rem 1.3rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        background: rgba(255, 255, 255, 0.02);
+        cursor: pointer;
+        transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        font-family: inherit;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        border-color: rgba(110, 231, 183, 0.55);
+        background: rgba(110, 231, 183, 0.08);
+      }
+
+      .btn--primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #04121a;
+        font-weight: 600;
+      }
+
+      .btn--primary:hover { background: #8bf0c8; }
+
+      /* ---------- danau & periskop ---------- */
+      .loch {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 26vh;
+        min-height: 190px;
+        overflow: hidden;
+        z-index: 1;
+        background: linear-gradient(to bottom, rgba(8, 34, 45, 0.55), #031016 55%);
+        border-top: 1px solid rgba(110, 231, 183, 0.22);
+      }
+
+      .loch::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, rgba(110, 231, 183, 0.5), transparent);
+        animation: shimmer 6s ease-in-out infinite;
+      }
+
+      @keyframes shimmer {
+        0%, 100% { transform: translateX(-25%); opacity: 0.35; }
+        50%      { transform: translateX(25%);  opacity: 0.85; }
+      }
+
+      .ripple {
+        position: absolute;
+        top: -18px;
+        left: 50%;
+        width: 200px;
+        height: 36px;
+        border: 1px solid rgba(110, 231, 183, 0.35);
+        border-radius: 50%;
+        transform: translateX(-50%) scale(0.2);
+        animation: ripple 5s ease-out infinite;
+      }
+      .ripple--2 { animation-delay: 1.6s; }
+      .ripple--3 { animation-delay: 3.2s; }
+
+      @keyframes ripple {
+        0%   { transform: translateX(-50%) scale(0.2); opacity: 0.8; }
+        100% { transform: translateX(-50%) scale(1.6); opacity: 0; }
+      }
+
+      .periscope {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 84px;
+        transform: translate(-50%, 100%);
+        animation: peek 11s ease-in-out infinite;
+      }
+
+      @keyframes peek {
+        0%, 58%, 100% { transform: translate(-50%, 100%); }
+        68%, 82%      { transform: translate(-50%, 8%); }
+      }
+
+      /* ---------- aksesibilitas ---------- */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
+        .actions, .log__line { opacity: 1 !important; }
+        .periscope { transform: translate(-50%, 8%) !important; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="fog" aria-hidden="true"></div>
+    <div class="fog fog--b" aria-hidden="true"></div>
+
+    <main class="scene">
+      <div class="sonar" aria-hidden="true">
+        <span class="sonar__ring"></span>
+        <span class="sonar__ring"></span>
+        <span class="sonar__ring"></span>
+        <span class="sonar__sweep"></span>
+        <span class="sonar__num">404</span>
+      </div>
+
+      <p class="kicker">Ekspedisi Loch Ness · Sesi #404</p>
+      <h1 class="title">Halaman ini tenggelam<br />di dasar danau</h1>
+      <p class="sub">
+        Sonar kami sudah memindai seluruh Loch Ness sampai kedalaman maksimum.
+        Nessie tidak muncul. Halaman yang kamu tuju juga tidak.
+      </p>
+
+      <div class="log" id="log" aria-live="polite">
+        <p class="log__line log__line--prompt">&gt; sonar --scan loch-ness --depth=max</p>
+        <div id="lines"></div>
+        <noscript>
+          <p class="log__line" style="opacity:1">
+            Sonar tidak aktif tanpa JavaScript — tapi kesimpulannya tetap sama:
+            halaman ini tidak pernah ada.
+          </p>
+        </noscript>
+      </div>
+
+      <div class="actions" id="actions" hidden>
+        <a class="btn btn--primary" href="/">Kembali ke Dermaga</a>
+        <a class="btn" href="/rss.xml">Laporan Sonar (RSS)</a>
+        <button class="btn" id="rescan" type="button">Pindai Ulang</button>
+      </div>
+    </main>
+
+    <div class="loch" aria-hidden="true">
+      <span class="ripple"></span>
+      <span class="ripple ripple--2"></span>
+      <span class="ripple ripple--3"></span>
+
+      <svg
+        class="periscope"
+        viewBox="0 0 80 120"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <rect x="34" y="38" width="12" height="82" rx="5" fill="#08222d" stroke="#1f4a52" />
+        <rect x="16" y="24" width="48" height="18" rx="7" fill="#08222d" stroke="#1f4a52" />
+        <circle cx="24" cy="33" r="4.5" fill="#6ee7b7" />
+        <circle cx="24" cy="33" r="8" stroke="#6ee7b7" stroke-opacity="0.35" />
+      </svg>
+    </div>
+
+    <script>
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const baseScript = [
+        "Menghubungkan sonar ke dasar Loch Ness...",
+        "Memindai kedalaman 230 meter...",
+        "Terdeteksi: 0 halaman, 0 monster, 1 sepatu bot.",
+        "Kesimpulan: tautan ini sudah punah sejak zaman dinosaurus.",
+      ];
+
+      const epilogues = [
+        "Nessie tidak ditemukan. Lagi.",
+        "Sonar mendeteksi sesuatu... ternyata ikan.",
+        "Sinyal hilang. Mungkin Nessie memakan kabelnya.",
+        "0 hasil. Coba periksa ulang URL-mu, kapten.",
+        "Danau tetap sunyi. Seperti arsip yang kamu cari.",
+      ];
+
+     const linesEl = document.getElementById("lines") as HTMLElement;
+const actionsEl = document.getElementById("actions") as HTMLElement;
+      const rescanBtn = document.getElementById("rescan");
+
+      const wait = (ms : any) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      async function typeOut(node, text, speed) {
+        if (prefersReduced) {
+          node.textContent = text;
+          return;
+        }
+        node.classList.add("is-typing");
+        for (const char of text) {
+          node.textContent += char;
+          await wait(speed);
+        }
+        node.classList.remove("is-typing");
+      }
+
+      async function runScan(withEpilogue = false) {
+        actionsEl.hidden = true; //error possible null
+        linesEl.innerHTML = ""; //error possible null
+
+        const script = withEpilogue
+          ? [...baseScript, epilogues[Math.floor(Math.random() * epilogues.length)]]
+          : baseScript;
+
+        for (const line of script) {
+          const p = document.createElement("p");
+          p.className = "log__line is-typing";
+          linesEl.appendChild(p); //error possible null
+          await typeOut(p, line, withEpilogue ? 18 : 26);
+          await wait(withEpilogue ? 260 : 460);
+        }
+
+        actionsEl.hidden = false; //error possible null
+      }
+
+      rescanBtn?.addEventListener("click", () => runScan(true));
+
+      runScan();
+
+      console.log(
+        "%c🦕 Nessie says: halaman ini tidak ada, dan aku juga tidak.",
+        "color:#6ee7b7;font-size:14px;font-weight:bold;"
+      );
+    </script>
+  </body>
+</html>
